@@ -256,6 +256,28 @@ ApplicationWindow {
                 }
                 // Shape pickers: choose kind and size for the next shape placed.
                 ToolSeparator {}
+                IconTool {
+                    glyph: canvas.showGrid ? "view-grid" : "view-grid-hidden"
+                    tip: canvas.showGrid ? "Hide grid (toggle visible/invisible grid)" : "Show grid"
+                    onClicked: canvas.showGrid = !canvas.showGrid
+                }
+                IconTool {
+                    glyph: canvas.snapToGrid ? "snap-nodes" : "snap-bounding-box"
+                    tip: canvas.snapToGrid ? "Snap to grid: ON (20px)" : "Snap to grid: OFF"
+                    onClicked: canvas.snapToGrid = !canvas.snapToGrid
+                }
+                IconTool {
+                    glyph: "align-horizontal-center"
+                    tip: "Symmetrical align horizontal center"
+                    enabled: canvas.selectedId !== -1
+                    onClicked: canvas.alignSelectedHorizontalCenter()
+                }
+                IconTool {
+                    glyph: "align-vertical-center"
+                    tip: "Symmetrical align vertical middle"
+                    enabled: canvas.selectedId !== -1
+                    onClicked: canvas.alignSelectedVerticalMiddle()
+                }
                 ComboBox {
                     implicitWidth: 150
                     model: window.shapeKindPresets

@@ -298,8 +298,12 @@ Item {
         // Commit the dragged position (world units) into the model, then record the
         // undo step and rebuild arrows, which follow the shape.
         onReleased: {
-            canvasRoot.shapesModel.setProperty(shapeRoot.index, "px", shapeRoot.x)
-            canvasRoot.shapesModel.setProperty(shapeRoot.index, "py", shapeRoot.y)
+            var finalX = canvasRoot.snapToGrid ? canvasRoot.snapCoord(shapeRoot.x) : shapeRoot.x
+            var finalY = canvasRoot.snapToGrid ? canvasRoot.snapCoord(shapeRoot.y) : shapeRoot.y
+            shapeRoot.x = finalX
+            shapeRoot.y = finalY
+            canvasRoot.shapesModel.setProperty(shapeRoot.index, "px", finalX)
+            canvasRoot.shapesModel.setProperty(shapeRoot.index, "py", finalY)
             canvasRoot.endChange()
         }
     }
@@ -416,8 +420,10 @@ Item {
                 if (pressed) {
                     var p = mapToItem(shapeRoot.worldItem, mouse.x, mouse.y)
                     // Delta is measured in world units, so resizing works at any zoom level.
-                    var newW = Math.max(40, startW + (p.x - pressWorldX))
-                    var newH = Math.max(30, startH + (p.y - pressWorldY))
+                    var rawW = Math.max(40, startW + (p.x - pressWorldX))
+                    var rawH = Math.max(30, startH + (p.y - pressWorldY))
+                    var newW = canvasRoot.snapToGrid ? Math.max(40, canvasRoot.snapCoord(rawW)) : rawW
+                    var newH = canvasRoot.snapToGrid ? Math.max(30, canvasRoot.snapCoord(rawH)) : rawH
                     canvasRoot.shapesModel.setProperty(shapeRoot.index, "pw", newW)
                     canvasRoot.shapesModel.setProperty(shapeRoot.index, "ph", newH)
                 }

@@ -52,6 +52,41 @@ Item {
     property color backgroundColor: "#ffffff"
     // Off for PNG export so the picture has no editor dots.
     property bool showGrid: true
+    property bool snapToGrid: true
+    property int gridSnapSize: 20
+
+    function snapCoord(val) {
+        if (!snapToGrid || gridSnapSize <= 1) return val
+        return Math.round(val / gridSnapSize) * gridSnapSize
+    }
+
+    function alignSelectedHorizontalCenter() {
+        if (selectedId === -1) return
+        for (var i = 0; i < shapesModel.count; ++i) {
+            if (shapesModel.get(i).shapeId === selectedId) {
+                beginChange()
+                var s = shapesModel.get(i)
+                var midX = snapCoord(s.px + s.pw / 2)
+                shapesModel.setProperty(i, "px", midX - s.pw / 2)
+                endChange()
+                break
+            }
+        }
+    }
+
+    function alignSelectedVerticalMiddle() {
+        if (selectedId === -1) return
+        for (var i = 0; i < shapesModel.count; ++i) {
+            if (shapesModel.get(i).shapeId === selectedId) {
+                beginChange()
+                var s = shapesModel.get(i)
+                var midY = snapCoord(s.py + s.ph / 2)
+                shapesModel.setProperty(i, "py", midY - s.ph / 2)
+                endChange()
+                break
+            }
+        }
+    }
 
     // Exposed so other QML (ProjectWorkspace, PngExporter) can read/append rows.
     property alias shapesModel: shapesModel
@@ -606,6 +641,8 @@ Item {
         id: gridCanvas
         visible: root.showGrid
         anchors.fill: parent
+        renderTarget: Canvas.FramebufferObject
+        renderStrategy: Canvas.Immediate
         property double spacing: 60
         property color dotColor: {
             var c = root.backgroundColor
@@ -627,11 +664,10 @@ Item {
             if (offsetX < 0) offsetX += step
             if (offsetY < 0) offsetY += step
             ctx.fillStyle = dotColor
+            // Hardware-accelerated batched square dots: avoids thousands of arc() path computations
             for (var x = offsetX; x < width; x += step) {
                 for (var y = offsetY; y < height; y += step) {
-                    ctx.beginPath()
-                    ctx.arc(x, y, 1.5, 0, Math.PI * 2)
-                    ctx.fill()
+                    ctx.fillRect(x - 1, y - 1, 2, 2)
                 }
             }
         }
