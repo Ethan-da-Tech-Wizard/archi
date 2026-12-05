@@ -52,6 +52,14 @@ target_compile_definitions(archi PRIVATE
     ARCHI_MATH_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/src/math_engine.py"
 )
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(archi PRIVATE
+        -fstack-protector-strong
+        -fPIE
+        $<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>>:-D_FORTIFY_SOURCE=2>
+    )
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(archi-png-test tests/png_export.cpp)
